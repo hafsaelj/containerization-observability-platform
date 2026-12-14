@@ -1,0 +1,11 @@
+
+.env
+*.env
+*.key
+*.pem
+id_*
+backups/
+*.bak
+*.tar.gz
+*.img
+swarm-tokens.txt
