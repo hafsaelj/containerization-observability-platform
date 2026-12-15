@@ -41,3 +41,25 @@ Le serveur Prometheus a ensuite démarré correctement.
 - Intégration Grafana si retenue dans le périmètre final.
 - Tests de persistance et de résilience.
 
+## 5. Validation du monitoring des applications Docker Swarm
+
+Les métriques des applications sont collectées par cAdvisor, stockées dans Prometheus et consultables à distance depuis manager1 via Tailscale.
+
+| Service | RAM (Mio) | CPU (% d'un cœur) | Conteneurs observés |
+|---|---:|---:|---:|
+| harbor-nginx-test | 7,53 | 0 | 1 |
+| harbor-auto-pull-test | 4,91 | 0,0063 | 1 |
+
+Les trois requêtes PromQL ont été exécutées avec succès.
+
+Métriques utilisées :
+
+- `container_memory_usage_bytes`
+- `container_cpu_usage_seconds_total`
+- `container_last_seen`
+
+Label utilisé pour identifier les services Docker Swarm :
+
+`container_label_com_docker_swarm_service_name`
+
+Conclusion : la collecte centralisée des métriques des applications Docker Swarm est fonctionnelle. Ces mesures constituent un état de référence à faible charge, avant les futurs tests de performance et de résilience.
