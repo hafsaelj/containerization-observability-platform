@@ -21,6 +21,11 @@ scrape_configs:
         labels:
           node: manager1
 
+      - targets:
+          - 100.99.192.23:9100
+        labels:
+          node: manager2
+
   - job_name: cadvisor
     static_configs:
       - targets:
