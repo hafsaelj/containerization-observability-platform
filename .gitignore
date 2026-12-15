@@ -9,3 +9,16 @@ backups/
 *.tar.gz
 *.img
 swarm-tokens.txt
+
+# Harbor security and runtime files
+harbor/certs/
+harbor/data/
+harbor/installer/
+harbor/config/harbor.yml
+*.crt
+*.csr
+*.srl
+*.p12
+*.pfx
+*.password
+!.env.example

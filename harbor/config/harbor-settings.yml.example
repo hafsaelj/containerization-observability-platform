@@ -1,0 +1,19 @@
+# BDIA - Harbor configuration settings
+# Apply these settings to the official harbor.yml.tmpl
+
+hostname: 100.99.192.23
+
+http:
+  port: 80
+
+https:
+  port: 443
+  certificate: /opt/harbor/certs/harbor.crt
+  private_key: /opt/harbor/certs/harbor.key
+
+harbor_admin_password: CHANGE_ME
+
+database:
+  password: CHANGE_ME
+
+data_volume: /data/harbor
