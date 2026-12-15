@@ -1,0 +1,19 @@
+
+services:
+  node-exporter:
+    image: prom/node-exporter:v1.9.1
+    container_name: node-exporter
+    restart: unless-stopped
+
+    network_mode: host
+    pid: host
+
+    volumes:
+      - /:/host:ro,rslave
+
+    command:
+      - '--path.rootfs=/host'
+      - '--web.listen-address=100.99.192.23:9100'
+
+    mem_limit: 128m
+    cpus: 0.25
