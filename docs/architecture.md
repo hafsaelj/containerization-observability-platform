@@ -19,7 +19,7 @@ conteneurisation, de stockage et d'observabilite.
 | Noeud | Responsable | Role | Disponibilite |
 |-------|-------------|------|---------------|
 | manager1 | Safa | Manager | Drain |
-| manager2 | Hafsa | Manager | Active |
+| manager2 | Hafsa | Manager | Drain |
 | worker1 | Ilham | Worker | Active |
 | worker2 | Tasnim | Worker | Active |
 
@@ -52,8 +52,14 @@ connexions Internet et des connexions Tailscale.
 
 ## 7. Etat du projet
 
+## 7. Etat du projet
+
 - Docker Swarm : valide.
-- Harbor : a deployer.
-- GlusterFS : a deployer.
-- Prometheus : a deployer.
-- Coroot : a deployer.
+- Tailscale : operationnel.
+- Harbor : deploye et valide en HTTPS.
+- Deploiement des images privees : valide.
+- Routing Mesh : valide.
+- GlusterFS : installation et configuration en cours.
+- Prometheus : configuration preparee.
+- Coroot Node Agent : operationnel sur worker2.
+- Coroot Server : a deployer.
