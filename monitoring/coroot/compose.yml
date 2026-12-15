@@ -1,0 +1,47 @@
+services:
+  coroot:
+    environment:
+      AUTH_BOOTSTRAP_ADMIN_PASSWORD: "${COROOT_ADMIN_PASSWORD:?Required}"
+      BOOTSTRAP_CLICKHOUSE_USER: "${CLICKHOUSE_USER:-coroot}"
+      BOOTSTRAP_CLICKHOUSE_PASSWORD: "${CLICKHOUSE_PASSWORD:?Required}"
+      BOOTSTRAP_PROMETHEUS_REMOTE_WRITE_URL: "http://prometheus:9090/api/v1/write"
+    image: ghcr.io/coroot/coroot@sha256:9d61cd7abb2f6234d582c9f85ff6e8ce6acc11f1b1d62f74200448c99c083a72
+    restart: unless-stopped
+    command:
+      - --data-dir=/data
+      - --bootstrap-prometheus-url=http://prometheus:9090
+      - --bootstrap-refresh-interval=15s
+      - --bootstrap-clickhouse-address=clickhouse:9000
+    volumes:
+      - coroot_data:/data
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      - clickhouse
+    networks:
+      - monitoring
+
+  clickhouse:
+    environment:
+      CLICKHOUSE_USER: "${CLICKHOUSE_USER:-coroot}"
+      CLICKHOUSE_PASSWORD: "${CLICKHOUSE_PASSWORD:?Required}"
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+    image: clickhouse/clickhouse-server@sha256:85b97f63dcfff47790d26bb5d5801637aaddb2b93e5e9aee27a686c2fb2b9916
+    restart: unless-stopped
+    volumes:
+      - clickhouse_data:/var/lib/clickhouse
+    networks:
+      - monitoring
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
+
+volumes:
+  coroot_data:
+  clickhouse_data:
+
+networks:
+  monitoring:
+    external: true
+    name: bdia-monitoring

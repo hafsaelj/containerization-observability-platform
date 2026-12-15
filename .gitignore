@@ -9,3 +9,9 @@ backups/
 *.tar.gz
 *.img
 swarm-tokens.txt
+
+# Monitoring secrets
+.env
+.env.*
+!.env.example
+secrets/

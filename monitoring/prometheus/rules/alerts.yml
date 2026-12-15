@@ -1,0 +1,39 @@
+groups:
+  - name: bdia-infrastructure-alerts
+    rules:
+
+      - alert: InstanceDown
+        expr: up == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Instance indisponible"
+          description: "{{ $labels.instance }} est inaccessible depuis 2 minutes."
+
+      - alert: HighCPUUsage
+        expr: 100 - (avg by (instance, node) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 80
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Utilisation CPU elevee"
+          description: "Le CPU de {{ $labels.node }} depasse 80 %."
+
+      - alert: HighMemoryUsage
+        expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100 > 85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Utilisation RAM elevee"
+          description: "La RAM de {{ $labels.node }} depasse 85 %."
+
+      - alert: HighDiskUsage
+        expr: (1 - (node_filesystem_avail_bytes{fstype=~"ext4|xfs"} / node_filesystem_size_bytes{fstype=~"ext4|xfs"})) * 100 > 85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Espace disque insuffisant"
+          description: "Le disque {{ $labels.mountpoint }} de {{ $labels.node }} depasse 85 %."

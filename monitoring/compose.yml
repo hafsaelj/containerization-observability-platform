@@ -1,0 +1,86 @@
+services:
+  prometheus:
+    image: prom/prometheus@sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=15d
+      - --storage.tsdb.retention.size=15GB
+      - --web.enable-remote-write-receiver
+    volumes:
+      - ./prometheus:/etc/prometheus:ro
+      - prometheus_data:/prometheus
+    ports:
+      - "127.0.0.1:9090:9090"
+    networks:
+      - monitoring
+
+  grafana:
+    environment:
+      GF_SECURITY_ADMIN_USER: "${GRAFANA_ADMIN_USER:-admin}"
+      GF_SECURITY_ADMIN_PASSWORD: "${GRAFANA_ADMIN_PASSWORD:?Required}"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+    image: grafana/grafana@sha256:0dcf4655bb133fe9f477dadc16c89b28d3da234b4598221ea693c391ac0d68b2
+    restart: unless-stopped
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports:
+      - "127.0.0.1:3000:3000"
+    networks:
+      - monitoring
+    depends_on:
+      - prometheus
+
+  coroot:
+    environment:
+      AUTH_BOOTSTRAP_ADMIN_PASSWORD: "${COROOT_ADMIN_PASSWORD:?Required}"
+      BOOTSTRAP_CLICKHOUSE_USER: "${CLICKHOUSE_USER:-coroot}"
+      BOOTSTRAP_CLICKHOUSE_PASSWORD: "${CLICKHOUSE_PASSWORD:?Required}"
+      BOOTSTRAP_PROMETHEUS_REMOTE_WRITE_URL: "http://prometheus:9090/api/v1/write"
+    image: ghcr.io/coroot/coroot@sha256:9d61cd7abb2f6234d582c9f85ff6e8ce6acc11f1b1d62f74200448c99c083a72
+    restart: unless-stopped
+    command:
+      - --data-dir=/data
+      - --bootstrap-prometheus-url=http://prometheus:9090
+      - --bootstrap-refresh-interval=15s
+      - --bootstrap-clickhouse-address=clickhouse:9000
+    volumes:
+      - coroot_data:/data
+    ports:
+      - "127.0.0.1:8080:8080"
+    networks:
+      - monitoring
+    depends_on:
+      - prometheus
+      - clickhouse
+
+  clickhouse:
+    environment:
+      CLICKHOUSE_USER: "${CLICKHOUSE_USER:-coroot}"
+      CLICKHOUSE_PASSWORD: "${CLICKHOUSE_PASSWORD:?Required}"
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+    image: clickhouse/clickhouse-server@sha256:85b97f63dcfff47790d26bb5d5801637aaddb2b93e5e9aee27a686c2fb2b9916
+    restart: unless-stopped
+    volumes:
+      - clickhouse_data:/var/lib/clickhouse
+    networks:
+      - monitoring
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
+
+volumes:
+  prometheus_data:
+  grafana_data:
+  coroot_data:
+  clickhouse_data:
+
+networks:
+  monitoring:
+    name: bdia-monitoring
+    driver: bridge
