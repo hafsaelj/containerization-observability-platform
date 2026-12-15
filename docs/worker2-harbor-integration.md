@@ -102,3 +102,32 @@ Aucun secret ni journal brut publie.
 - Surveillance Tailscale.
 - Persistance automatique du pare-feu GlusterFS.
 - Test controle apres redemarrage complet de WSL2.
+
+## Verification des images privees et placement Swarm
+
+- Nginx et Apache presents sur Worker 2.
+- Architecture des deux images : linux/amd64.
+- Les deux images sont utilisees.
+
+Digest Nginx :
+sha256:fce2b71d84902b403d4049ba71a7d04131a6f22e9d3229bca6bbd9e9bb367b3e
+
+Digest Nginx conforme au digest attendu.
+
+Digest Apache :
+sha256:2fa9a1c520a1ac027b0d1b7fa643adf1a0e379377707380edddecc5c00e02ac6
+
+Conteneurs Swarm actifs sur Worker 2 :
+- harbor-nginx-test
+- harbor-auto-pull-test
+
+Les deux conteneurs etaient actifs depuis 26 minutes.
+
+La presence et le placement sont confirmes.
+La preuve formelle du telechargement automatique
+par Swarm reste a retrouver.
+
+Le digest Apache reste a comparer avec Harbor.
+
+Aucune image supprimee.
+Aucun redemarrage effectue.
