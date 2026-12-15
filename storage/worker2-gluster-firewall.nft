@@ -1,0 +1,9 @@
+table inet bdia_gluster {
+	chain input {
+		type filter hook input priority filter - 10; policy accept;
+		iifname "lo" tcp dport 24007 accept
+		iifname "tailscale0" ip saddr 100.99.192.23 tcp dport 24007 accept
+		iifname "tailscale0" ip saddr 100.100.167.40 tcp dport 24007 accept
+		tcp dport 24007 counter packets 0 bytes 0 drop
+	}
+}
