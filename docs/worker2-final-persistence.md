@@ -100,3 +100,55 @@ traces et profils reste a verifier.
 Les notifications Alertmanager, le retour naturel
 de InstanceDown a Inactive et les validations
 distribuees restent a effectuer.
+
+## Validation complementaire des quatre piliers
+
+### Metriques
+
+Les requetes historiques Prometheus comparees
+avant et apres les redemarrages sont identiques.
+
+### Logs
+
+Les logs historiques sont accessibles dans Coroot.
+Recherche validee :
+The swarm does not have a leader
+
+Des messages anterieurs aux redemarrages
+sont toujours disponibles.
+
+### Traces OpenTelemetry
+
+Service : bdia-tracing-test
+Operation : validation-worker2
+
+- 5 traces historiques retrouvees sur 5.
+- Toutes les traces de test sont OK.
+- Durees : 203, 203, 203, 203 et 256 ms.
+
+Trace individuelle verifiee :
+2f82b18f401735009d8a0cb8bf79645a
+
+- Date : 16/12/2026 13:05:29.106
+- Span parent : validation-worker2, 202.54 ms.
+- Span enfant : test-operation, 200.16 ms.
+- Identifiant et durees conserves.
+
+### Profilage CPU eBPF
+
+Application : bdia-prometheus
+Instance : bdia-prometheus@worker2
+
+Flame Graph historique accessible pour la periode
+du 16/12/2026 de 13h00 a 13h30.
+
+Les piles d'appels des fonctions Go et Prometheus
+sont toujours consultables apres redemarrage.
+
+### Conclusion complementaire
+
+La persistance historique des quatre piliers
+est validee sur les donnees testees.
+
+Cette validation ne garantit pas la conservation
+exhaustive de tous les enregistrements ClickHouse.
