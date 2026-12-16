@@ -1,0 +1,14 @@
+[Unit]
+Description=BDIA Real Estate Firewall
+After=local-fs.target nftables.service
+Before=docker.service
+ConditionPathExists=/etc/bdia/realestate-firewall.nft
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/sh -ec '/usr/sbin/nft list table inet bdia_realestate >/dev/null 2>&1 || /usr/sbin/nft -f /etc/bdia/realestate-firewall.nft'
+ExecStop=/usr/sbin/nft delete table inet bdia_realestate
+
+[Install]
+WantedBy=multi-user.target

@@ -4,37 +4,57 @@ set -euo pipefail
 
 REGISTRY="100.99.192.23"
 PROJECT="bdia"
-
-if [ "${1:-}" != "--authorized" ]; then
-    echo "Publication requires confirmed redistribution permission."
-    exit 1
-fi
+USERNAME='robot$bdia+publisher'
+CA="/etc/docker/certs.d/$REGISTRY/ca.crt"
 
 echo "===== REALESTATE HARBOR PUBLICATION ====="
 
-docker image inspect realestate-backend:v6 >/dev/null
-docker image inspect realestate-frontend:v1 >/dev/null
+if [[ "${1:-}" != "--authorized" ]]; then
+    echo "FAIL: Explicit publication authorization required"
+    exit 1
+fi
 
-echo "PASS: Local images available"
+for image in realestate-backend:v6 realestate-frontend:v1; do
+    if ! docker image inspect "$image" >/dev/null 2>&1; then
+        echo "FAIL: Missing image $image"
+        exit 1
+    fi
 
-curl --silent --show-error \
+    echo "PASS: Local image $image available"
+done
+
+if [[ ! -r "$CA" ]]; then
+    echo "FAIL: Harbor CA certificate unavailable"
+    exit 1
+fi
+
+HTTP_CODE=$(curl -sS \
+    --cacert "$CA" \
     --connect-timeout 5 \
-    --max-time 10 \
-    "https://$REGISTRY/v2/" \
-    -o /dev/null
+    --max-time 15 \
+    -o /dev/null \
+    -w '%{http_code}' \
+    "https://$REGISTRY/v2/")
 
-echo "PASS: Registry reachable over HTTPS"
+case "$HTTP_CODE" in
+    200|401)
+        echo "PASS: Harbor reachable - HTTP $HTTP_CODE"
+        ;;
+    *)
+        echo "FAIL: Unexpected HTTP status $HTTP_CODE"
+        exit 1
+        ;;
+esac
 
-docker login "$REGISTRY"
+docker login "$REGISTRY" --username "$USERNAME"
 
-docker tag realestate-backend:v6 \
-    "$REGISTRY/$PROJECT/realestate-backend:v6"
+for image in realestate-backend:v6 realestate-frontend:v1; do
+    target="$REGISTRY/$PROJECT/$image"
 
-docker tag realestate-frontend:v1 \
-    "$REGISTRY/$PROJECT/realestate-frontend:v1"
+    docker tag "$image" "$target"
+    docker push "$target"
 
-docker push "$REGISTRY/$PROJECT/realestate-backend:v6"
-
-docker push "$REGISTRY/$PROJECT/realestate-frontend:v1"
+    echo "PASS: Published $target"
+done
 
 echo "SUCCESS: Real Estate images published"

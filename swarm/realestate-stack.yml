@@ -21,7 +21,7 @@ services:
       - mysql-data:/var/lib/mysql
 
     networks:
-      - bdia-network
+      - realestate-db-network
 
     healthcheck:
       test:
@@ -70,6 +70,33 @@ services:
       - |
         export DB_PASSWORD="$$(cat /run/secrets/db_password)"
         export JWT_SECRET="$$(cat /run/secrets/jwt_secret)"
+        if ! awk '$$5 == "/app/uploads" {
+          for (i=6; i<=NF; i++) {
+            if ($$i == "-" && $$(i+1) == "fuse.glusterfs")
+              found=1
+          }
+        } END { exit !found }' /proc/self/mountinfo; then
+          echo "FAIL: Upload storage is not a GlusterFS mount" >&2
+          exit 1
+        fi
+
+        if [ ! -f /app/uploads/.bdia-storage-ready ]; then
+          echo "FAIL: Shared storage marker missing" >&2
+          exit 1
+        fi
+
+        if [ "$$(cat /app/uploads/.bdia-storage-ready)" != "BDIA_REALESTATE_STORAGE_V1" ]; then
+          echo "FAIL: Invalid shared storage marker" >&2
+          exit 1
+        fi
+
+        if [ ! -w /app/uploads ]; then
+          echo "FAIL: Upload storage is not writable" >&2
+          exit 1
+        fi
+
+        echo "PASS: Shared storage startup checks"
+
         exec node server.js
 
     volumes:
@@ -79,13 +106,30 @@ services:
 
     networks:
       - bdia-network
+      - realestate-db-network
 
     healthcheck:
       test:
         - CMD
         - node
         - -e
-        - "fetch('http://127.0.0.1:5000/api/properties').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+        - >-
+          const fs = require('node:fs/promises');
+          (async () => {
+            const marker = await fs.readFile(
+              '/app/uploads/.bdia-storage-ready', 'utf8'
+            );
+            if (marker.trim() !== 'BDIA_REALESTATE_STORAGE_V1')
+              throw new Error('Invalid storage marker');
+            await fs.access('/app/uploads', 2);
+            const response = await fetch(
+              'http://127.0.0.1:5000/api/properties',
+              {signal: AbortSignal.timeout(3000)}
+            );
+            if (!response.ok)
+              throw new Error('API unavailable');
+          })().then(() => process.exit(0))
+          .catch(() => process.exit(1));
       interval: 15s
       timeout: 5s
       retries: 5
@@ -149,6 +193,9 @@ volumes:
 networks:
   bdia-network:
     external: true
+  realestate-db-network:
+    driver: overlay
+    internal: true
 
 secrets:
   db_password:

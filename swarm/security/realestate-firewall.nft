@@ -1,0 +1,8 @@
+table inet bdia_realestate {
+    chain prerouting {
+        type filter hook prerouting priority -150;
+        policy accept;
+
+        iifname != "tailscale0" iifname != "lo" fib daddr type local tcp dport 8090 counter drop
+    }
+}
