@@ -1,0 +1,11 @@
+[Unit]
+Description=BDIA GlusterFS Firewall
+Before=glusterd.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/sbin/nft -f /etc/bdia/gluster-firewall.nft
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
