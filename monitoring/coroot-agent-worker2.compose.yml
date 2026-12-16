@@ -1,0 +1,29 @@
+services:
+  coroot-node-agent:
+    image: ghcr.io/coroot/coroot-node-agent@sha256:931678d28d13dcb002a27e2bde4609441f276c8e95422333831d5e9a3475f554
+    container_name: coroot-node-agent
+    restart: unless-stopped
+    privileged: true
+    pid: host
+    cgroup: host
+    env_file:
+      - ${COROOT_AGENT_ENV_FILE:?Required}
+    ports:
+      - "127.0.0.1:8082:80"
+    volumes:
+      - /sys/kernel/debug:/sys/kernel/debug:rw
+      - /sys/kernel/tracing:/sys/kernel/tracing:rw
+      - /sys/fs/cgroup:/host/sys/fs/cgroup:ro
+      - /sys/fs/bpf:/sys/fs/bpf:rw
+    command:
+      - --cgroupfs-root=/host/sys/fs/cgroup
+      - --logs-endpoint=http://bdia-coroot:8080/v1/logs
+      - --traces-endpoint=http://bdia-coroot:8080/v1/traces
+      - --profiles-endpoint=http://bdia-coroot:8080/v1/profiles
+    networks:
+      - coroot-network
+
+networks:
+  coroot-network:
+    external: true
+    name: bdia-coroot_coroot-network
