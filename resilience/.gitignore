@@ -1,0 +1,9 @@
+backups/
+*.sql
+*.sql.gz
+*.dump
+*.bak
+*.log
+*.env
+*.pem
+*.key
