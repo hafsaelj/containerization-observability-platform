@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+!.env.demo.example
+
+*.pem
+*.key
+*.log
+__pycache__/
+node_modules/
+uploads/
+demo-upload-result.json
+.demo-password-hash
+
+# Upstream-derived schema pending permission
+/db/schema-bdia-final.sql
