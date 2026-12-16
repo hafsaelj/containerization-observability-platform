@@ -1,0 +1,169 @@
+services:
+
+  mysql:
+    image: mysql:8.4
+
+    environment:
+      MYSQL_DATABASE: real_estate_bdia
+      MYSQL_USER: realestate_bdia
+      MYSQL_PASSWORD_FILE: /run/secrets/db_password
+      MYSQL_ROOT_PASSWORD_FILE: /run/secrets/db_root_password
+
+    secrets:
+      - db_password
+      - db_root_password
+
+    configs:
+      - source: db_schema
+        target: /docker-entrypoint-initdb.d/01-schema.sql
+
+    volumes:
+      - mysql-data:/var/lib/mysql
+
+    networks:
+      - bdia-network
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - 'MYSQL_PWD="$$(cat /run/secrets/db_password)" mysql -h 127.0.0.1 -u "$$MYSQL_USER" "$$MYSQL_DATABASE" -e "SELECT 1" >/dev/null 2>&1'
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.hostname == worker2
+      resources:
+        limits:
+          memory: 768M
+          cpus: "0.75"
+        reservations:
+          memory: 384M
+      restart_policy:
+        condition: any
+        delay: 10s
+
+  backend:
+    image: 100.99.192.23/bdia/realestate-backend:v6
+
+    environment:
+      DB_HOST: mysql
+      DB_PORT: "3306"
+      DB_NAME: real_estate_bdia
+      DB_USER: realestate_bdia
+      NODE_ENV: production
+      PORT: "5000"
+
+    secrets:
+      - db_password
+      - jwt_secret
+
+    entrypoint:
+      - /bin/sh
+      - -ec
+
+    command:
+      - |
+        export DB_PASSWORD="$$(cat /run/secrets/db_password)"
+        export JWT_SECRET="$$(cat /run/secrets/jwt_secret)"
+        exec node server.js
+
+    volumes:
+      - type: bind
+        source: /mnt/bdia-volume/realestate/uploads
+        target: /app/uploads
+
+    networks:
+      - bdia-network
+
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:5000/api/properties').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 90s
+
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.role == worker
+          - node.labels.gluster_ready == true
+      resources:
+        limits:
+          memory: 256M
+          cpus: "0.50"
+        reservations:
+          memory: 64M
+      restart_policy:
+        condition: any
+        delay: 10s
+
+  frontend:
+    image: 100.99.192.23/bdia/realestate-frontend:v1
+
+    ports:
+      - target: 80
+        published: 8090
+        protocol: tcp
+        mode: ingress
+
+    networks:
+      - bdia-network
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - wget -q -O /dev/null http://127.0.0.1/
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+    deploy:
+      replicas: 2
+      placement:
+        constraints:
+          - node.role == worker
+        max_replicas_per_node: 1
+      resources:
+        limits:
+          memory: 128M
+          cpus: "0.25"
+        reservations:
+          memory: 32M
+      restart_policy:
+        condition: any
+        delay: 5s
+
+volumes:
+  mysql-data:
+
+networks:
+  bdia-network:
+    external: true
+
+secrets:
+  db_password:
+    external: true
+    name: realestate_db_password
+
+  db_root_password:
+    external: true
+    name: realestate_db_root_password
+
+  jwt_secret:
+    external: true
+    name: realestate_jwt_secret
+
+configs:
+  db_schema:
+    external: true
+    name: realestate_db_schema_v1
