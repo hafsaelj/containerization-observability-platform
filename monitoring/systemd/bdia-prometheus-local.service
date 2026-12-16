@@ -1,0 +1,8 @@
+[Unit]
+Description=BDIA Prometheus Local Browser Proxy
+Requires=bdia-prometheus-local.socket
+After=bdia-prometheus-local.socket
+
+[Service]
+ExecStart=/usr/lib/systemd/systemd-socket-proxyd 100.114.242.8:9090
+NoNewPrivileges=true
