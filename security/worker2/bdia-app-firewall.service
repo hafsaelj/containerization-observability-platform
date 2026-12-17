@@ -1,0 +1,11 @@
+[Unit]
+Description=BDIA Real Estate and Coroot Firewall
+Before=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/etc/bdia/load-app-firewalls.sh
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,13 @@
+[Unit]
+Description=BDIA Coroot Persistent Proxy
+After=docker.service tailscaled.service bdia-app-firewall.service
+Requires=docker.service tailscaled.service bdia-app-firewall.service
+
+[Service]
+Type=simple
+ExecStart=/etc/bdia/coroot-proxy.sh
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

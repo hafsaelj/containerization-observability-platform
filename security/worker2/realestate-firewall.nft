@@ -1,0 +1,8 @@
+table inet bdia_realestate {
+	chain prerouting {
+		type filter hook prerouting priority dstnat - 10; policy accept;
+		iifname "lo" accept
+		iifname "tailscale0" ip saddr { 100.99.192.23, 100.100.167.40, 100.114.74.6 } fib daddr type local tcp dport 8080 counter packets 24 bytes 1611 accept
+		fib daddr type local tcp dport 8080 counter packets 0 bytes 0 drop
+	}
+}
