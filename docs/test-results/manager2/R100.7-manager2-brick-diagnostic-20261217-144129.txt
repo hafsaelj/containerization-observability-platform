@@ -1,0 +1,53 @@
+===== MANAGER2 BRICK CONNECTIVITY DIAGNOSTICS =====
+2026-12-17T14:41:29+01:00
+
+===== LISTENING PORTS 24007 AND 49180 =====
+LISTEN 0      1024                                  0.0.0.0:49180      0.0.0.0:*    users:(("glusterfsd",pid=344213,fd=11))
+LISTEN 0      1024                                  0.0.0.0:24007      0.0.0.0:*    users:(("glusterd",pid=254789,fd=10))
+
+===== GLUSTER FIREWALL RULES =====
+table inet bdia_gluster {
+	chain input {
+		type filter hook input priority filter - 10; policy accept;
+		iifname "lo" tcp dport 24007 accept
+		iifname "tailscale0" ip saddr { 100.100.167.40, 100.114.74.6, 100.114.242.8 } tcp dport 24007 counter packets 746 bytes 59288 accept
+		iifname "lo" tcp dport 49152-49200 accept
+		iifname "tailscale0" ip saddr { 100.100.167.40, 100.114.74.6, 100.114.242.8 } tcp dport 49152-49200 counter packets 116 bytes 20664 accept
+		tcp dport 24007 counter packets 0 bytes 0 drop
+		tcp dport 49152-49200 counter packets 0 bytes 0 drop
+	}
+}
+
+===== GLUSTER VOLUME STATUS =====
+Status of volume: bdia-volume
+Gluster process                             TCP Port  RDMA Port  Online  Pid
+------------------------------------------------------------------------------
+Brick 100.99.192.23:/bricks/bdia/brick      49180     0          Y       344213
+Brick 100.114.242.8:/bricks/bdia/brick      49182     0          Y       16403
+Brick 100.114.74.6:/srv/gluster/brick       49159     0          Y       55450
+Self-heal Daemon on localhost               N/A       N/A        Y       344230
+Self-heal Daemon on 100.114.74.6            N/A       N/A        Y       55468
+Self-heal Daemon on worker2.tailf92d54.ts.n
+et                                          N/A       N/A        Y       16420
+
+Task Status of Volume bdia-volume
+------------------------------------------------------------------------------
+There are no active volume tasks
+
+
+===== GLUSTER HEAL INFORMATION =====
+Brick 100.99.192.23:/bricks/bdia/brick
+Status: Connected
+Number of entries: 0
+
+Brick 100.114.242.8:/bricks/bdia/brick
+Status: Connected
+Number of entries: 0
+
+Brick 100.114.74.6:/srv/gluster/brick
+Status: Connected
+Number of entries: 0
+
+
+===== LOCAL BRICK PORT TEST =====
+Connection to 127.0.0.1 49180 port [tcp/*] succeeded!

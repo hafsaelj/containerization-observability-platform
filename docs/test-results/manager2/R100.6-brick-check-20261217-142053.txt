@@ -1,0 +1,18 @@
+===== R100.6 - MANAGER2 DATA BRICK CHECK =====
+2026-12-17T14:20:53+01:00
+
+===== HOSTNAME =====
+manager2
+
+===== BRICK MOUNT / FILESYSTEM =====
+TARGET       SOURCE     FSTYPE OPTIONS
+/bricks/bdia /dev/loop1 xfs    rw,relatime,attr2,inode64,logbufs=8,logbsize=32k,noquota
+
+===== BRICK DIRECTORY CONTENTS =====
+total 0
+drwxr-xr-x 2 root root  6 Dec 15 15:46 .
+drwxr-xr-x 3 root root 47 Dec 15 17:44 ..
+
+===== BRICK STORAGE CAPACITY =====
+Filesystem     Type  Size  Used Avail Use% Mounted on
+/dev/loop1     xfs   5.0G  129M  4.9G   3% /bricks/bdia

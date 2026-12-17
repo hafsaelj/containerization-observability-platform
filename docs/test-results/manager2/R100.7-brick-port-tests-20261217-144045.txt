@@ -1,0 +1,11 @@
+===== GLUSTER BRICK PORT CONNECTIVITY =====
+2026-12-17T14:40:45+01:00
+
+===== MANAGER2 BRICK =====
+Connection to 100.99.192.23 49180 port [tcp/*] succeeded!
+
+===== WORKER2 BRICK =====
+Connection to 100.114.242.8 49182 port [tcp/*] succeeded!
+
+===== WORKER1 ARBITER BRICK =====
+Connection to 100.114.74.6 49159 port [tcp/*] succeeded!

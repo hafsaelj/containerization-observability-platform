@@ -1,0 +1,22 @@
+===== MANAGER2 PEER POOL VALIDATION =====
+2026-12-17T14:18:24+01:00
+
+===== NODE =====
+manager2
+
+===== PEER STATUS =====
+Number of Peers: 2
+
+Hostname: worker2.tailf92d54.ts.net
+Uuid: 0c5e94ff-27b6-40ed-8342-812875c1acf5
+State: Peer in Cluster (Connected)
+
+Hostname: 100.114.74.6
+Uuid: 7fafce80-d1b1-48ec-b0f3-45e871121c5b
+State: Peer in Cluster (Connected)
+
+===== POOL LIST =====
+UUID					Hostname                 	State
+0c5e94ff-27b6-40ed-8342-812875c1acf5	worker2.tailf92d54.ts.net	Connected
+7fafce80-d1b1-48ec-b0f3-45e871121c5b	100.114.74.6             	Connected
+2fcabc82-7542-4699-8248-8308d4a7d591	localhost                	Connected

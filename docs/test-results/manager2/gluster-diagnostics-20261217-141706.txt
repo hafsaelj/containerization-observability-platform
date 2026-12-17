@@ -1,0 +1,57 @@
+===== MANAGER2 GLUSTERFS DIAGNOSTICS =====
+2026-12-17T14:17:06+01:00
+
+===== NODE =====
+manager2
+
+===== GLUSTER UUID =====
+UUID=2fcabc82-7542-4699-8248-8308d4a7d591
+
+===== GLUSTERFS VERSION =====
+glusterfs 11.1
+Repository revision: git://git.gluster.org/glusterfs.git
+Copyright (c) 2006-2016 Red Hat, Inc. <https://www.gluster.org/>
+GlusterFS comes with ABSOLUTELY NO WARRANTY.
+It is licensed to you under your choice of the GNU Lesser
+General Public License, version 3 or any later version (LGPLv3
+or later), or the GNU General Public License, version 2 (GPLv2),
+in all cases as published by the Free Software Foundation.
+
+===== PEER STATUS =====
+Number of Peers: 2
+
+Hostname: worker2.tailf92d54.ts.net
+Uuid: 0c5e94ff-27b6-40ed-8342-812875c1acf5
+State: Peer in Cluster (Connected)
+
+Hostname: 100.114.74.6
+Uuid: 7fafce80-d1b1-48ec-b0f3-45e871121c5b
+State: Peer in Cluster (Connected)
+
+===== POOL LIST =====
+UUID					Hostname                 	State
+0c5e94ff-27b6-40ed-8342-812875c1acf5	worker2.tailf92d54.ts.net	Connected
+7fafce80-d1b1-48ec-b0f3-45e871121c5b	100.114.74.6             	Connected
+2fcabc82-7542-4699-8248-8308d4a7d591	localhost                	Connected
+
+===== VOLUME LIST =====
+No volumes present in cluster
+
+===== VOLUME INFO =====
+No volumes present
+
+===== STORAGE MOUNT =====
+TARGET       SOURCE     FSTYPE OPTIONS
+/bricks/bdia /dev/loop1 xfs    rw,relatime,attr2,inode64,logbufs=8,logbsize=32k,noquota
+
+===== STORAGE CAPACITY =====
+Filesystem     Type  Size  Used Avail Use% Mounted on
+/dev/loop1     xfs   5.0G  129M  4.9G   3% /bricks/bdia
+
+===== GLUSTER SERVICES =====
+active
+active
+
+===== TCP CONNECTIVITY =====
+Connection to 100.114.242.8 24007 port [tcp/*] succeeded!
+Connection to 100.114.74.6 24007 port [tcp/*] succeeded!

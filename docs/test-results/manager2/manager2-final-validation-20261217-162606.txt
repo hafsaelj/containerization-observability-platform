@@ -1,0 +1,91 @@
+======================================
+MANAGER2 FINAL VALIDATION
+2026-12-17T16:26:06+01:00
+manager2
+======================================
+
+===== 1. HARBOR CONTAINERS =====
+harbor-jobservice   Up 4 hours (healthy)
+harbor-core         Up 4 hours (healthy)
+harbor-db           Up 4 hours (healthy)
+harbor-portal       Up 4 hours (healthy)
+harbor-log          Up 4 hours (healthy)
+
+===== 2. HARBOR API =====
+Pong
+
+===== 3. GLUSTER VOLUME =====
+
+Volume Name: bdia-volume
+Type: Replicate
+Volume ID: e24e32ea-40f0-4684-968f-8c96e7980338
+Status: Started
+Snapshot Count: 0
+Number of Bricks: 1 x (2 + 1) = 3
+Transport-type: tcp
+Bricks:
+Brick1: 100.99.192.23:/bricks/bdia/brick
+Brick2: 100.114.242.8:/bricks/bdia/brick
+Brick3: 100.114.74.6:/srv/gluster/brick (arbiter)
+Options Reconfigured:
+cluster.granular-entry-heal: on
+storage.fips-mode-rchecksum: on
+transport.address-family: inet
+nfs.disable: on
+performance.client-io-threads: off
+
+===== 4. GLUSTER BRICK STATUS =====
+Status of volume: bdia-volume
+Gluster process                             TCP Port  RDMA Port  Online  Pid
+------------------------------------------------------------------------------
+Brick 100.99.192.23:/bricks/bdia/brick      49180     0          Y       344213
+Brick 100.114.242.8:/bricks/bdia/brick      49182     0          Y       16403
+Self-heal Daemon on localhost               N/A       N/A        Y       344230
+Self-heal Daemon on worker2.tailf92d54.ts.n
+et                                          N/A       N/A        Y       16420
+
+Task Status of Volume bdia-volume
+------------------------------------------------------------------------------
+There are no active volume tasks
+
+
+===== 5. SELF-HEAL STATUS =====
+Brick 100.99.192.23:/bricks/bdia/brick
+/realestate
+/
+/realestate/uploads
+Status: Connected
+Number of entries: 3
+
+Brick 100.114.242.8:/bricks/bdia/brick
+/realestate
+/
+/realestate/uploads
+Status: Connected
+Number of entries: 3
+
+Brick 100.114.74.6:/srv/gluster/brick
+Status: Transport endpoint is not connected
+Number of entries: -
+
+
+===== 6. QUORUM CONFIGURATION =====
+Option                                   Value
+------                                   -----
+cluster.quorum-type                      auto
+Option                                   Value
+------                                   -----
+cluster.quorum-count                     (null) (DEFAULT)
+Option                                   Value
+------                                   -----
+cluster.server-quorum-type               off
+
+===== 7. GLUSTER MOUNT =====
+TARGET           SOURCE                 FSTYPE         OPTIONS
+/mnt/bdia-volume 127.0.0.1:/bdia-volume fuse.glusterfs rw,relatime,user_id=0,group_id=0,default_permissions,allow_other,max_read=131072
+
+===== 8. REPLICATION TEST FILE =====
+-rw-r--r-- 1 root root 57 Dec 17 14:43 /mnt/bdia-volume/test-manager1-20261217-134309.txt
+b53cb5b1a9f17315f25a7bde65a09ff05b455288457f114dc85ba61076a701fc  /mnt/bdia-volume/test-manager1-20261217-134309.txt
+
+===== VALIDATION FINISHED =====

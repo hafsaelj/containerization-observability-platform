@@ -1,0 +1,69 @@
+===== R100.6 - MANAGER2 FINAL CONFIGURATION =====
+2026-12-17T14:25:42+01:00
+
+===== GLUSTER PORT CONFIGURATION =====
+8:    option transport.socket.listen-port 24007
+13:    option base-port 49152
+14:    option max-port 49200
+
+===== RESERVED PORTS =====
+net.ipv4.ip_local_reserved_ports = 49152-49200
+
+===== GLUSTER FIREWALL RULES =====
+table inet bdia_gluster {
+	chain input {
+		type filter hook input priority filter - 10; policy accept;
+		iifname "lo" tcp dport 24007 accept
+		iifname "tailscale0" ip saddr { 100.100.167.40, 100.114.74.6, 100.114.242.8 } tcp dport 24007 counter packets 290 bytes 17676 accept
+		iifname "lo" tcp dport 49152-49200 accept
+		iifname "tailscale0" ip saddr { 100.100.167.40, 100.114.74.6, 100.114.242.8 } tcp dport 49152-49200 counter packets 0 bytes 0 accept
+		tcp dport 24007 counter packets 0 bytes 0 drop
+		tcp dport 49152-49200 counter packets 0 bytes 0 drop
+	}
+}
+
+===== FIREWALL SERVICE STATUS =====
+active
+
+===== FIREWALL SERVICE ENABLED =====
+enabled
+
+===== GLUSTERD SERVICE CONFIGURATION =====
+# /usr/lib/systemd/system/glusterd.service
+[Unit]
+Description=GlusterFS, a clustered file-system server
+Documentation=man:glusterd(8)
+StartLimitBurst=6
+StartLimitIntervalSec=3600
+Requires=
+After=network.target network-online.target
+
+[Service]
+Type=forking
+PIDFile=/run/glusterd.pid
+LimitNOFILE=65536
+Environment="LOG_LEVEL=INFO"
+EnvironmentFile=-/etc/default/glusterd
+ExecStart=/usr/sbin/glusterd -p /var/run/glusterd.pid  --log-level $LOG_LEVEL $GLUSTERD_OPTIONS
+KillMode=control-group
+TimeoutSec=300
+SuccessExitStatus=15
+Restart=on-abnormal
+RestartSec=60
+StartLimitBurst=6
+StartLimitInterval=3600
+
+[Install]
+WantedBy=multi-user.target
+
+# /etc/systemd/system/glusterd.service.d/firewall.conf
+[Unit]
+Requires=bdia-gluster-firewall.service
+After=bdia-gluster-firewall.service
+
+# /etc/systemd/system/glusterd.service.d/storage.conf
+[Unit]
+RequiresMountsFor=/bricks/bdia
+
+[Service]
+ExecStartPre=/usr/bin/mountpoint -q /bricks/bdia

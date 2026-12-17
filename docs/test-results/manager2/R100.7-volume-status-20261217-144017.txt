@@ -1,0 +1,85 @@
+===== BDIA VOLUME STATUS =====
+2026-12-17T14:40:17+01:00
+
+===== VOLUME INFO =====
+
+Volume Name: bdia-volume
+Type: Replicate
+Volume ID: e24e32ea-40f0-4684-968f-8c96e7980338
+Status: Started
+Snapshot Count: 0
+Number of Bricks: 1 x (2 + 1) = 3
+Transport-type: tcp
+Bricks:
+Brick1: 100.99.192.23:/bricks/bdia/brick
+Brick2: 100.114.242.8:/bricks/bdia/brick
+Brick3: 100.114.74.6:/srv/gluster/brick (arbiter)
+Options Reconfigured:
+cluster.granular-entry-heal: on
+storage.fips-mode-rchecksum: on
+transport.address-family: inet
+nfs.disable: on
+performance.client-io-threads: off
+
+===== VOLUME STATUS =====
+Status of volume: bdia-volume
+Gluster process                             TCP Port  RDMA Port  Online  Pid
+------------------------------------------------------------------------------
+Brick 100.99.192.23:/bricks/bdia/brick      49180     0          Y       344213
+Brick 100.114.242.8:/bricks/bdia/brick      49182     0          Y       16403
+Brick 100.114.74.6:/srv/gluster/brick       49159     0          Y       55450
+Self-heal Daemon on localhost               N/A       N/A        Y       344230
+Self-heal Daemon on worker2.tailf92d54.ts.n
+et                                          N/A       N/A        Y       16420
+Self-heal Daemon on 100.114.74.6            N/A       N/A        Y       55468
+
+Task Status of Volume bdia-volume
+------------------------------------------------------------------------------
+There are no active volume tasks
+
+
+===== VOLUME STATUS DETAIL =====
+Status of volume: bdia-volume
+------------------------------------------------------------------------------
+Brick                : Brick 100.99.192.23:/bricks/bdia/brick
+TCP Port             : 49180
+RDMA Port            : 0
+Online               : Y
+Pid                  : 344213
+File System          : xfs
+Device               : /dev/loop1
+Mount Options        : rw,relatime,attr2,inode64,logbufs=8,logbsize=32k,noquota
+Inode Size           : 512
+Disk Space Free      : 4.8GB
+Total Disk Space     : 4.9GB
+Inode Count          : 2621440
+Free Inodes          : 2621163
+------------------------------------------------------------------------------
+Brick                : Brick 100.114.242.8:/bricks/bdia/brick
+TCP Port             : 49182
+RDMA Port            : 0
+Online               : Y
+Pid                  : 16403
+File System          : xfs
+Device               : /dev/loop0
+Mount Options        : rw,relatime,inode64,logbufs=8,logbsize=32k,noquota
+Inode Size           : 512
+Disk Space Free      : 4.8GB
+Total Disk Space     : 4.9GB
+Inode Count          : 2621440
+Free Inodes          : 2621161
+------------------------------------------------------------------------------
+Brick                : Brick 100.114.74.6:/srv/gluster/brick
+TCP Port             : 49159
+RDMA Port            : 0
+Online               : Y
+Pid                  : 55450
+File System          : xfs
+Device               : /dev/sdc1
+Mount Options        : rw,relatime,inode64,logbufs=8,logbsize=32k,noquota
+Inode Size           : 512
+Disk Space Free      : 19.5GB
+Total Disk Space     : 19.9GB
+Inode Count          : 10484736
+Free Inodes          : 10484458
+
