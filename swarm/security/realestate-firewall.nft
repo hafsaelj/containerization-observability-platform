@@ -3,6 +3,6 @@ table inet bdia_realestate {
         type filter hook prerouting priority -150;
         policy accept;
 
-        iifname != "tailscale0" iifname != "lo" fib daddr type local tcp dport 8090 counter drop
+        iifname != "tailscale0" iifname != "lo" fib daddr type local tcp dport { 8080, 8090 } counter drop
     }
 }
