@@ -48,7 +48,7 @@ services:
         delay: 10s
 
   backend:
-    image: 100.99.192.23/bdia/realestate-backend:v6
+    image: 100.99.192.23/bdia/realestate-backend:v6@sha256:fa76238f00a0a5541dbd6b63110cf5521863cf1d331eb78d3ea7219d0a185e4a
 
     environment:
       DB_HOST: mysql
@@ -152,7 +152,7 @@ services:
         delay: 10s
 
   frontend:
-    image: 100.99.192.23/bdia/realestate-frontend:v1
+    image: 100.99.192.23/bdia/realestate-frontend:v1@sha256:0dd8cf992813275b34ca162e3152a3caef538fd3c932f17cb72ae1da712bd757
 
     ports:
       - target: 80
