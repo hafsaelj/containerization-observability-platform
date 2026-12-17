@@ -16,7 +16,7 @@
 | Frontend | 2 replicas across worker nodes |
 | Backend | 1 replica on a verified storage node |
 | MySQL | 1 instance pinned to worker2 |
-| Application port | TCP 8090, Swarm ingress |
+| Application port | TCP 8080, Swarm ingress |
 | Registry | Private Harbor project bdia |
 | Shared uploads | GlusterFS |
 | Database persistence | Local Docker volume |
@@ -166,7 +166,7 @@ Configuration files:
 - swarm/security/realestate-firewall.nft
 - swarm/security/bdia-realestate-firewall.service
 
-The nftables rule blocks incoming TCP 8090
+The nftables rule blocks incoming TCP 8080 and 8090
 traffic addressed to the local host from
 interfaces other than Tailscale and loopback.
 
@@ -254,3 +254,10 @@ Do not expose secrets in logs or GitHub.
 
 Keep the local application available until
 distributed deployment is successfully validated.
+
+### Final port allocation
+
+- TCP 8080: Real Estate application (Swarm ingress).
+- TCP 8090: Coroot monitoring.
+- Both ports are restricted to Tailscale and loopback
+  traffic by the dedicated nftables firewall.
