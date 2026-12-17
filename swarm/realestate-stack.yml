@@ -1,7 +1,7 @@
 services:
 
   mysql:
-    image: mysql:8.4
+    image: 100.99.192.23/bdia/mysql:8.4@sha256:539c92df902f18a8128404ed8f13ed30a5fb12ae6b0849187aafaa0e278cf7c0
 
     environment:
       MYSQL_DATABASE: real_estate_bdia
@@ -213,4 +213,4 @@ secrets:
 configs:
   db_schema:
     external: true
-    name: realestate_db_schema_v1
+    name: realestate_mysql-schema
